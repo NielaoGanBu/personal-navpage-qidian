@@ -1,0 +1,121 @@
+name: Build & Upload Release Assets
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要构建并上传附件的 Release Tag（例如 v2.0.0）'
+        required: true
+        default: 'v2.0.0'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Determine target tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.tag }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build static web & Chrome MV3 extension
+        run: pnpm run package:extension
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Assemble release archives & SHA256SUMS
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, pathlib, shutil, zipfile
+
+          root = pathlib.Path('.')
+          version = os.environ['VERSION']
+          out = root / 'release-assets'
+          if out.exists():
+              shutil.rmtree(out)
+          out.mkdir(parents=True)
+
+          # 1. Static web deployment archive
+          web_stage = out / '_web'
+          shutil.copytree(root / 'dist', web_stage)
+          for extra in ('nginx.conf', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md'):
+              if (root / extra).is_file():
+                  shutil.copy2(root / extra, web_stage / extra)
+
+          web_zip = out / f'qidian-web-{version}.zip'
+          with zipfile.ZipFile(web_zip, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
+              for p in sorted(web_stage.rglob('*')):
+                  if p.is_file():
+                      info = zipfile.ZipInfo(p.relative_to(web_stage).as_posix(), date_time=(2026, 1, 1, 0, 0, 0))
+                      info.compress_type = zipfile.ZIP_DEFLATED
+                      info.external_attr = 0o100644 << 16
+                      zf.writestr(info, p.read_bytes())
+          shutil.rmtree(web_stage)
+
+          # 2. Chrome/Edge MV3 offline extension archive
+          built_ext = next((root / 'dist-extension').glob('qidian-newtab-*.zip'))
+          ext_zip = out / f'qidian-newtab-{version}.zip'
+          shutil.copy2(built_ext, ext_zip)
+
+          # 3. SHA256SUMS.txt
+          sums = [
+              f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}"
+              for f in (web_zip, ext_zip)
+          ]
+          (out / 'SHA256SUMS.txt').write_text('\n'.join(sums) + '\n', encoding='utf-8')
+          print('\n'.join(sums))
+          PY
+
+      - name: Upload assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          ASSETS=(
+            "release-assets/qidian-web-${VERSION}.zip"
+            "release-assets/qidian-newtab-${VERSION}.zip"
+            "release-assets/SHA256SUMS.txt"
+          )
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${ASSETS[@]}" --clobber
+          else
+            gh release create "${TAG}" "${ASSETS[@]}" \
+              --title "${TAG} · 起点个人桌面起始页" \
+              --generate-notes
+          fi
