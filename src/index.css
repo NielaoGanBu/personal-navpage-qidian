@@ -1,0 +1,270 @@
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Adaptive Glass Tokens driven by ReadabilityProfile on .desktop-root */
+.desktop-root {
+  --glass-bg: rgba(16, 20, 28, var(--glass-opacity, 0.38));
+  --surface-bg: rgba(15, 19, 27, var(--surface-opacity, 0.78));
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --surface-border: rgba(255, 255, 255, 0.16);
+  --glass-highlight: rgba(255, 255, 255, 0.26);
+  --glass-ink: #f8fafc;
+  --glass-muted: rgba(248, 250, 252, 0.65);
+  --glass-faint: rgba(248, 250, 252, 0.44);
+  --glass-hover: rgba(255, 255, 255, 0.14);
+  --glass-active: rgba(255, 255, 255, 0.22);
+  --glass-input: rgba(255, 255, 255, 0.1);
+  --accent: #14b8a6;
+  --accent-ink: #04201d;
+  --tooltip-bg: rgba(12, 16, 23, 0.86);
+  --tooltip-ink: #f8fafc;
+  --clock-shadow: 0 2px 10px rgba(0, 0, 0, 0.34), 0 8px 34px rgba(0, 0, 0, 0.28);
+  color: var(--glass-ink);
+}
+
+.desktop-root[data-tone="light"] {
+  --glass-bg: rgba(255, 255, 255, var(--glass-opacity, 0.64));
+  --surface-bg: rgba(248, 250, 252, var(--surface-opacity, 0.88));
+  --glass-border: rgba(15, 23, 42, 0.12);
+  --surface-border: rgba(15, 23, 42, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.88);
+  --glass-ink: #111827;
+  --glass-muted: rgba(17, 24, 39, 0.64);
+  --glass-faint: rgba(17, 24, 39, 0.44);
+  --glass-hover: rgba(15, 23, 42, 0.07);
+  --glass-active: rgba(15, 23, 42, 0.12);
+  --glass-input: rgba(15, 23, 42, 0.06);
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --tooltip-bg: rgba(255, 255, 255, 0.92);
+  --tooltip-ink: #111827;
+  --clock-shadow: 0 1px 6px rgba(255, 255, 255, 0.65), 0 6px 24px rgba(255, 255, 255, 0.45);
+  color: var(--glass-ink);
+}
+
+.glass-bar {
+  background: var(--glass-bg);
+  backdrop-filter: blur(calc(24px + var(--extra-blur, 0px))) saturate(175%);
+  -webkit-backdrop-filter: blur(calc(24px + var(--extra-blur, 0px))) saturate(175%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+.glass-surface {
+  background: var(--surface-bg);
+  backdrop-filter: blur(calc(30px + var(--extra-blur, 0px))) saturate(180%);
+  -webkit-backdrop-filter: blur(calc(30px + var(--extra-blur, 0px))) saturate(180%);
+  border: 1px solid var(--surface-border);
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+.clock-shadow {
+  text-shadow: var(--clock-shadow);
+}
+
+.clock-display {
+  font-size: clamp(44px, min(12vw, 11.5vh), 88px);
+  line-height: 1;
+}
+
+.clock-seconds {
+  font-size: clamp(22px, min(5.5vw, 5.5vh), 42px);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Dock physics & tooltips (supports macOS fish-eye magnification, custom size/height, and adaptive overflow) */
+.dock-bar-shell {
+  --dock-base: 48px;
+  --dock-pad: 10px;
+  height: calc(var(--dock-base) + var(--dock-pad) * 2);
+  padding: var(--dock-pad) calc(var(--dock-pad) + 4px);
+  border-radius: calc(var(--dock-base) * 0.42 + var(--dock-pad) * 0.65);
+  max-width: calc(100vw - 20px);
+  display: flex;
+  align-items: flex-end;
+  overflow: visible;
+  transition: height 180ms ease, padding 180ms ease, border-radius 180ms ease;
+}
+
+.dock-bar-shell[data-overflow="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  align-items: center;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dock-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.dock-btn {
+  width: var(--dock-item-size, var(--dock-base));
+  height: var(--dock-item-size, var(--dock-base));
+  border-radius: calc(var(--dock-item-size, var(--dock-base)) * 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  will-change: width, height, transform;
+  transition: box-shadow 180ms ease, background-color 180ms ease;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.dock-folder-btn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  padding: 14%;
+  gap: 8%;
+  place-items: stretch;
+}
+
+.dock-bar-shell[data-magnify="false"] .dock-btn,
+.dock-bar-shell[data-overflow="true"] .dock-btn {
+  transition: transform 180ms cubic-bezier(0.22, 1.2, 0.36, 1), width 180ms ease, height 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+@media (hover: hover) {
+  .dock-bar-shell[data-magnify="false"] .dock-slot:hover .dock-btn {
+    transform: translateY(-5px) scale(1.07);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  .dock-bar-shell[data-overflow="true"] .dock-slot:hover .dock-btn {
+    transform: scale(1.06);
+  }
+  .dock-slot:hover .dock-btn {
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.44);
+  }
+  .dock-bar-shell[data-overflow="false"] .dock-slot:hover .dock-tip {
+    opacity: 1;
+    transform: translate(-50%, -6px);
+  }
+}
+
+.dock-slot[data-active="true"] .dock-btn {
+  box-shadow: 0 0 0 2px var(--accent), 0 12px 24px rgba(0, 0, 0, 0.28);
+}
+
+.dock-tip {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  transform: translate(-50%, 2px);
+  padding: 4px 10px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-ink);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  transition: opacity 140ms ease, transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: 40;
+}
+
+.zen-fade {
+  transition: opacity 320ms ease, transform 320ms ease;
+}
+.zen-mode .zen-fade {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: var(--glass-active);
+  border-radius: 999px;
+}
+
+@keyframes risePop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.anim-rise {
+  animation: risePop 200ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@media (max-width: 640px) {
+  .dock-bar-shell {
+    max-width: calc(100vw - 16px);
+  }
+  .dock-tip {
+    display: none;
+  }
+}
+
+/* Accessibility: Reduced Transparency & Reduced Motion */
+@media (prefers-reduced-transparency: reduce) {
+  .desktop-root {
+    --glass-bg: #181c24;
+    --surface-bg: #181c24;
+  }
+  .desktop-root[data-tone="light"] {
+    --glass-bg: #f8fafc;
+    --surface-bg: #ffffff;
+  }
+  .glass-bar,
+  .glass-surface {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

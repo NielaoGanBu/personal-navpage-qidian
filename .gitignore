@@ -1,17 +1,7 @@
-# 本地环境与私有配置
-.env
-.env.*
-config.local.js
-private/
-
-# 临时文件与编辑器设置
-*.log
-*.tmp
-.DS_Store
-Thumbs.db
-.vscode/
 node_modules/
 dist/
-
-# 发布包通过 GitHub Releases 提供
-*.zip
+dist-extension/
+.DS_Store
+*.log
+.vite/
+*.tsbuildinfo
