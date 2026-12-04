@@ -15,8 +15,12 @@ import { LaunchpadModal } from './components/LaunchpadModal';
 import { SiteEditorModal, type SiteEditorTarget } from './components/SiteEditorModal';
 import { ContextMenu, type ContextMenuState } from './components/ContextMenu';
 import { WeatherPill } from './components/WeatherPill';
+import { SITE_CONFIG } from './data/site';
 
 const POMO_SECONDS = 25 * 60;
+
+// 备案号只属于网页托管：浏览器扩展（chrome-extension: 等协议）的离线新标签页不展示。
+const showIcp = Boolean(SITE_CONFIG.icp.text) && /^https?:$/.test(window.location.protocol);
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadAppState());
@@ -317,6 +321,18 @@ export default function App() {
           />
         </footer>
       </div>
+
+      {showIcp && (
+        <a
+          className="icp-link"
+          href={SITE_CONFIG.icp.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={e => e.stopPropagation()}
+        >
+          {SITE_CONFIG.icp.text}
+        </a>
+      )}
 
       {/* Anchored Upward Dock Popovers */}
       {activePopover?.kind === 'stack' && activeStack && (
