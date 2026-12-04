@@ -47,6 +47,8 @@ pnpm run build
 
 生成的 `dist/` 目录可直接上传至 Nginx（参考 [nginx.conf](nginx.conf)）、Cloudflare Pages 或 Vercel 托管。
 
+页面右下角（窄屏为顶部中间）显示的 ICP 备案号在 [src/data/site.ts](src/data/site.ts) 中配置，部署到自己的域名时改成自己的备案号，或把 `text` 留空隐藏。浏览器扩展的离线新标签页不显示备案号。
+
 ### 打包浏览器离线新标签页扩展
 
 ```bash

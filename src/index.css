@@ -207,6 +207,35 @@ body,
   transform: translateY(12px);
 }
 
+/* ICP 备案号：电脑放右下角，窄屏移到顶部中间，避开底部 Dock */
+.icp-link {
+  position: absolute;
+  right: 12px;
+  bottom: 6px;
+  z-index: 20;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--glass-faint);
+  text-decoration: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  transition: color 160ms ease;
+}
+.icp-link:hover {
+  color: var(--glass-muted);
+}
+.desktop-root[data-tone="light"] .icp-link {
+  text-shadow: none;
+}
+@media (max-width: 640px) {
+  .icp-link {
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    top: 22px;
+    transform: translateX(-50%);
+  }
+}
+
 .custom-scroll::-webkit-scrollbar {
   width: 5px;
   height: 5px;
